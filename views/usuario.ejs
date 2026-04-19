@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel Usuario – SecureApp</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0d0d0d;--surface:#141414;--border:#2a2a2a;--accent:#c8f135;--accent2:#3df5a0;--text:#e8e8e8;--muted:#666;--danger:#ff4d4d;--warn:#ffb347}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+nav{background:var(--surface);border-bottom:1px solid var(--border);padding:.9rem 2rem;display:flex;justify-content:space-between;align-items:center}
+.brand{font-family:'IBM Plex Mono',monospace;color:var(--accent);font-size:1rem}
+.nav-r{display:flex;gap:1rem;align-items:center}
+.email-badge{font-family:'IBM Plex Mono',monospace;font-size:.8rem;color:var(--muted)}
+.btn-logout{background:transparent;border:1px solid var(--border);color:var(--muted);padding:.4rem 1rem;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:.8rem;text-decoration:none;display:inline-block;transition:all .2s}
+.btn-logout:hover{border-color:var(--danger);color:var(--danger)}
+main{max-width:800px;margin:3rem auto;padding:0 2rem}
+.greeting{font-size:1.5rem;font-weight:600;margin-bottom:.3rem}
+.sub{color:var(--muted);font-size:.87rem;margin-bottom:2rem;font-family:'IBM Plex Mono',monospace}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:2rem}
+.tile{background:var(--surface);border:1px solid var(--border);padding:1.3rem}
+.tile-label{font-family:'IBM Plex Mono',monospace;font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.4rem}
+.tile-val{font-size:1rem;font-weight:600;color:var(--accent)}
+.box{background:var(--surface);border:1px solid var(--border);padding:1.5rem}
+.box-title{font-family:'IBM Plex Mono',monospace;font-size:.9rem;color:var(--warn);margin-bottom:1rem}
+.sid-out{background:var(--bg);border:1px solid var(--border);padding:.8rem;font-family:'IBM Plex Mono',monospace;font-size:.8rem;color:var(--warn);word-break:break-all;margin-bottom:.9rem;min-height:2.5rem}
+.btn-show{background:transparent;border:1px solid var(--warn);color:var(--warn);padding:.5rem 1.2rem;font-family:'IBM Plex Mono',monospace;font-size:.8rem;cursor:pointer;margin-bottom:.9rem;transition:all .2s}
+.btn-show:hover{background:var(--warn);color:#0d0d0d}
+.note{font-size:.8rem;color:var(--muted);border-left:2px solid var(--border);padding-left:.8rem;line-height:1.7}
+code{background:#1a1a1a;padding:.1rem .3rem;font-family:'IBM Plex Mono',monospace;font-size:.78rem}
+</style>
+</head>
+<body>
+<nav>
+  <div class="brand">// SECUREAPP</div>
+  <div class="nav-r">
+    <span class="email-badge"><%= session.email %></span>
+    <a href="/logout" class="btn-logout">Cerrar sesión</a>
+  </div>
+</nav>
+<main>
+  <div class="greeting">Hola, <%= session.nombre %></div>
+  <div class="sub">Panel de usuario &nbsp;·&nbsp; Sesión activa</div>
+  <div class="grid">
+    <div class="tile"><div class="tile-label">Rol</div><div class="tile-val">Usuario</div></div>
+    <div class="tile"><div class="tile-label">Correo</div><div class="tile-val" style="font-size:.88rem"><%= session.email %></div></div>
+    <div class="tile"><div class="tile-label">Estado</div><div class="tile-val" style="color:#3df5a0">Activo</div></div>
+  </div>
+  <div class="box">
+    <div class="box-title">⚠ Demo: Session Hijacking</div>
+    <p class="note" style="margin-bottom:1rem">
+      Al revelar tu Session ID, cualquier persona que lo copie puede abrir tu sesión
+      en otro navegador <strong>sin necesitar tu contraseña</strong>.
+    </p>
+    <button class="btn-show" onclick="mostrarSID()">Mostrar mi Session ID</button>
+    <div class="sid-out" id="sid-box">[ haz clic en el botón para revelar ]</div>
+    <div class="note">
+      <strong>Cómo reproducir el ataque:</strong><br>
+      1. Copia el Session ID de arriba.<br>
+      2. Abre otro navegador o modo incógnito.<br>
+      3. Presiona <code>F12</code> → <strong>Application</strong> → <strong>Cookies</strong>.<br>
+      4. Edita la cookie <code>connect.sid</code> y pega el valor copiado.<br>
+      5. Navega a <code>/usuario</code> → estarás dentro sin contraseña.
+    </div>
+  </div>
+</main>
+<script>
+async function mostrarSID(){
+  const r = await fetch('/api/session-info');
+  const d = await r.json();
+  document.getElementById('sid-box').textContent = d.session_id ? 'Session ID: ' + d.session_id : 'Error';
+}
+</script>
+</body>
+</html>

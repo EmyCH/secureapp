@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel Admin – SecureApp</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0d0d0d;--surface:#141414;--border:#2a2a2a;--accent:#c8f135;--accent2:#3df5a0;--text:#e8e8e8;--muted:#666;--danger:#ff4d4d;--warn:#ffb347}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+nav{background:var(--surface);border-bottom:1px solid var(--border);padding:.9rem 2rem;display:flex;justify-content:space-between;align-items:center}
+.brand{font-family:'IBM Plex Mono',monospace;color:var(--accent);font-size:1rem}
+.admin-tag{background:var(--accent);color:#0d0d0d;font-family:'IBM Plex Mono',monospace;font-size:.68rem;padding:.15rem .5rem;font-weight:700;margin-left:.6rem}
+.nav-r{display:flex;gap:1rem;align-items:center}
+.email-badge{font-family:'IBM Plex Mono',monospace;font-size:.8rem;color:var(--muted)}
+.btn-logout{background:transparent;border:1px solid var(--border);color:var(--muted);padding:.4rem 1rem;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:.8rem;text-decoration:none;display:inline-block;transition:all .2s}
+.btn-logout:hover{border-color:var(--danger);color:var(--danger)}
+main{max-width:1100px;margin:2.5rem auto;padding:0 2rem}
+.page-title{font-size:1.4rem;font-weight:600;margin-bottom:.2rem}
+.page-sub{color:var(--muted);font-size:.83rem;font-family:'IBM Plex Mono',monospace;margin-bottom:1.8rem}
+.tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:1.5rem;flex-wrap:wrap}
+.tab{padding:.55rem 1.2rem;font-family:'IBM Plex Mono',monospace;font-size:.78rem;cursor:pointer;border:1px solid transparent;border-bottom:none;color:var(--muted);background:transparent;position:relative;top:1px;transition:all .15s}
+.tab.active{border-color:var(--border);color:var(--text);background:var(--surface)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+table{width:100%;border-collapse:collapse;font-size:.8rem}
+th{text-align:left;padding:.5rem .8rem;font-family:'IBM Plex Mono',monospace;font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);border-bottom:1px solid var(--border);background:var(--surface)}
+td{padding:.5rem .8rem;border-bottom:1px solid var(--border);font-family:'IBM Plex Mono',monospace;vertical-align:top;word-break:break-all}
+tr:hover td{background:rgba(255,255,255,.02)}
+.badge{display:inline-block;font-size:.68rem;padding:.12rem .45rem}
+.b-ok{background:rgba(61,245,160,.12);color:var(--accent2);border:1px solid var(--accent2)}
+.b-fail{background:rgba(255,77,77,.12);color:var(--danger);border:1px solid var(--danger)}
+.b-out{background:rgba(255,179,71,.12);color:var(--warn);border:1px solid var(--warn)}
+.b-admin{background:rgba(200,241,53,.12);color:var(--accent);border:1px solid var(--accent)}
+.b-user{background:rgba(255,255,255,.05);color:var(--muted);border:1px solid var(--border)}
+.empty{padding:2rem;text-align:center;color:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:.82rem}
+.hijack-box{background:var(--surface);border:1px solid var(--border);padding:1.5rem}
+.hijack-title{font-family:'IBM Plex Mono',monospace;color:var(--warn);font-size:.9rem;margin-bottom:1rem}
+.sid-out{background:var(--bg);border:1px solid var(--border);padding:.8rem;font-family:'IBM Plex Mono',monospace;font-size:.8rem;color:var(--warn);word-break:break-all;margin-bottom:.9rem;min-height:2.5rem}
+.btn-show{background:transparent;border:1px solid var(--warn);color:var(--warn);padding:.5rem 1.2rem;font-family:'IBM Plex Mono',monospace;font-size:.8rem;cursor:pointer;margin-bottom:.9rem;transition:all .2s}
+.btn-show:hover{background:var(--warn);color:#0d0d0d}
+.note{font-size:.8rem;color:var(--muted);border-left:2px solid var(--border);padding-left:.8rem;line-height:1.7}
+code{background:#1a1a1a;padding:.1rem .3rem;font-family:'IBM Plex Mono',monospace;font-size:.75rem}
+</style>
+</head>
+<body>
+<nav>
+  <div class="brand">// SECUREAPP <span class="admin-tag">ADMIN</span></div>
+  <div class="nav-r">
+    <span class="email-badge"><%= session.email %></span>
+    <a href="/logout" class="btn-logout">Cerrar sesión</a>
+  </div>
+</nav>
+<main>
+  <div class="page-title">Panel de Administración</div>
+  <div class="page-sub">Gestión de usuarios y bitácoras del sistema</div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('usuarios',this)">Usuarios</button>
+    <button class="tab" onclick="showTab('log-ok',this)">✓ Acceso correcto</button>
+    <button class="tab" onclick="showTab('log-fail',this)">✗ Acceso fallido</button>
+    <button class="tab" onclick="showTab('log-out',this)">↩ Cierre de sesión</button>
+    <button class="tab" onclick="showTab('hijack',this)">⚠ Session Hijack</button>
+  </div>
+
+  <div id="tab-usuarios" class="tab-content active">
+    <table>
+      <thead><tr><th>ID</th><th>Nombre</th><th>Email</th><th>Rol</th><th>Fecha registro</th></tr></thead>
+      <tbody>
+        <% if(usuarios.length===0){ %>
+          <tr><td colspan="5"><div class="empty">Sin usuarios.</div></td></tr>
+        <% } else { usuarios.forEach(u => { %>
+          <tr>
+            <td><%= u.id %></td><td><%= u.nombre %></td><td><%= u.email %></td>
+            <td><span class="badge <%= u.rol==='admin'?'b-admin':'b-user' %>"><%= u.rol %></span></td>
+            <td><%= u.fecha_registro %></td>
+          </tr>
+        <% }) } %>
+      </tbody>
+    </table>
+  </div>
+
+  <div id="tab-log-ok" class="tab-content">
+    <table>
+      <thead><tr><th>ID</th><th>Email</th><th>Rol</th><th>IP</th><th>Session ID</th><th>Fecha</th></tr></thead>
+      <tbody>
+        <% if(logOk.length===0){ %>
+          <tr><td colspan="6"><div class="empty">Sin registros.</div></td></tr>
+        <% } else { logOk.forEach(r => { %>
+          <tr>
+            <td><%= r.id %></td><td><%= r.email %></td>
+            <td><span class="badge b-ok"><%= r.rol %></span></td>
+            <td><%= r.ip %></td>
+            <td style="color:var(--muted);font-size:.7rem"><%= r.session_id ? r.session_id.substring(0,16)+'…' : '—' %></td>
+            <td><%= r.fecha %></td>
+          </tr>
+        <% }) } %>
+      </tbody>
+    </table>
+  </div>
+
+  <div id="tab-log-fail" class="tab-content">
+    <table>
+      <thead><tr><th>ID</th><th>Email</th><th>IP</th><th>Razón</th><th>Fecha</th></tr></thead>
+      <tbody>
+        <% if(logFail.length===0){ %>
+          <tr><td colspan="5"><div class="empty">Sin registros.</div></td></tr>
+        <% } else { logFail.forEach(r => { %>
+          <tr>
+            <td><%= r.id %></td><td><%= r.email %></td><td><%= r.ip %></td>
+            <td><span class="badge b-fail"><%= r.razon %></span></td>
+            <td><%= r.fecha %></td>
+          </tr>
+        <% }) } %>
+      </tbody>
+    </table>
+  </div>
+
+  <div id="tab-log-out" class="tab-content">
+    <table>
+      <thead><tr><th>ID</th><th>Email</th><th>Rol</th><th>IP</th><th>Fecha</th></tr></thead>
+      <tbody>
+        <% if(logOut.length===0){ %>
+          <tr><td colspan="5"><div class="empty">Sin registros.</div></td></tr>
+        <% } else { logOut.forEach(r => { %>
+          <tr>
+            <td><%= r.id %></td><td><%= r.email %></td>
+            <td><span class="badge b-out"><%= r.rol %></span></td>
+            <td><%= r.ip %></td><td><%= r.fecha %></td>
+          </tr>
+        <% }) } %>
+      </tbody>
+    </table>
+  </div>
+
+  <div id="tab-hijack" class="tab-content">
+    <div class="hijack-box">
+      <div class="hijack-title">⚠ Demo: Session Hijacking</div>
+      <p class="note" style="margin-bottom:1rem">
+        Revela tu Session ID activo. Un atacante con este valor puede suplantar tu identidad
+        en otro navegador sin conocer tu contraseña.
+      </p>
+      <button class="btn-show" onclick="mostrarSID()">Revelar mi Session ID</button>
+      <div class="sid-out" id="sid-box">[ haz clic para revelar ]</div>
+      <div class="note">
+        <strong>Pasos del ataque:</strong><br>
+        1. Copia el Session ID completo.<br>
+        2. Abre otro navegador o modo incógnito.<br>
+        3. Abre <code>F12</code> → <strong>Application</strong> → <strong>Cookies</strong>.<br>
+        4. Edita la cookie <code>connect.sid</code> con el valor copiado.<br>
+        5. Navega a <code>/admin</code> → acceso sin contraseña.<br><br>
+        <strong>Conclusión:</strong> El servidor no detecta el cambio de navegador porque
+        la sesión sigue válida. Solución: atar sesión a IP o usar tokens CSRF.
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+function showTab(name, el) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  el.classList.add('active');
+}
+async function mostrarSID() {
+  const r = await fetch('/api/session-info');
+  const d = await r.json();
+  document.getElementById('sid-box').textContent = d.session_id ? 'Session ID: '+d.session_id : 'Error';
+}
+</script>
+</body>
+</html>
